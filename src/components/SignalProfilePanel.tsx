@@ -709,7 +709,8 @@ function ProfileFigure({ run, svgRef, onRegion }: { run: Run; svgRef: React.RefO
   const heatH = Math.max(160, Math.min(520, rows * 3));
   // Legend entries wrap within the plotting width.
   const perRow = Math.max(1, Math.floor((nT * COL_W + (nT - 1) * COL_GAP) / 190));
-  const legendRows = Math.ceil(nBands / perRow);
+  // One entry per subset (or cluster), then the key to the profile lines: mean, with a ± SE band.
+  const legendRows = Math.ceil((nBands + 1) / perRow);
   const top = 12 + legendRows * 18 + 8;
   const profY = top + 22;
   const heatY = profY + PROFILE_H + 30;
@@ -746,6 +747,19 @@ function ProfileFigure({ run, svgRef, onRegion }: { run: Run; svgRef: React.RefO
             </g>
           );
         })}
+        {(() => {
+          const lx = x0 + (nBands % perRow) * 190;
+          const ly = 12 + Math.floor(nBands / perRow) * 18;
+          return (
+            <g>
+              <rect x={lx} y={ly} width={14} height={10} rx={2} fill={INK_3} opacity={0.18} />
+              <line x1={lx} x2={lx + 14} y1={ly + 5} y2={ly + 5} stroke={INK_3} strokeWidth={2} />
+              <text x={lx + 20} y={ly + 9} fontSize={11} fill={INK_3}>
+                line: mean · band: ± SE
+              </text>
+            </g>
+          );
+        })()}
         {run.tracks.map((t, ti) => {
           const cx = x0 + ti * (COL_W + COL_GAP);
           const stats = bandRows.map((r) => profileStats(run.matrices[ti].values, nBins, r));
@@ -894,9 +908,6 @@ function ProfileFigure({ run, svgRef, onRegion }: { run: Run; svgRef: React.RefO
             )}
           </g>
         ))}
-        <text x={12} y={profY + PROFILE_H / 2} fontSize={10} fill={INK_3}>
-          mean ± SE
-        </text>
         {run.sampledFrom && (
           <text x={x0} y={height - 8} fontSize={10} fill={INK_3}>
             {`A fixed random sample of ${rows.toLocaleString("en-US")} of ${run.sampledFrom.toLocaleString("en-US")} regions.`}
