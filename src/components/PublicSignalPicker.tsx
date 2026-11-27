@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "../state/store";
 import { hostOf, parseTrackInput, remoteTracksUrl, type RemoteTrack, type RemoteTrackList } from "../lib/remoteTracks";
 import { signalConsentHosts } from "../lib/remoteSignal";
+import { titleCase } from "../lib/titleCase";
 
 /**
  * Adds public bigWigs to the signal-profile card: the genome browser's
@@ -92,7 +93,7 @@ export function PublicSignalPicker({ onClose }: { onClose: () => void }) {
       <div className="sp-picker-list">
         {groups.map((g) => (
           <fieldset key={g} className="sp-picker-group">
-            <legend>{g}</legend>
+            <legend>{titleCase(g)}</legend>
             {list!
               .filter((t) => t.group === g)
               .map((t) => (
