@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { titleCase } from "../lib/titleCase";
 import {
   CONSENT_HOSTS,
   consentedHosts,
@@ -175,7 +176,7 @@ export function PublicTracksPanel({ assembly, chosen, onChange }: { assembly: st
 
       {groups.map(([group, tracks]) => (
         <div key={group} className="gb-group">
-          <div className="gb-group-hd">{group}</div>
+          <div className="gb-group-hd">{titleCase(group)}</div>
           <div className="gb-refgrid">
             {tracks.map((t) => (
               <label key={t.id} className="gb-ref" title={`${t.description} ${fmtSize(t.size)}`}>
@@ -187,7 +188,7 @@ export function PublicTracksPanel({ assembly, chosen, onChange }: { assembly: st
       ))}
       {cells.length > 0 && (
         <div className="gb-group">
-          <div className="gb-group-hd">ENCODE signal, example data's cell lines</div>
+          <div className="gb-group-hd">ENCODE Signal, Example Data's Cell Lines</div>
           <table className="gb-matrix">
             <thead>
               <tr>

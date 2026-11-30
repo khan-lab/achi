@@ -264,7 +264,7 @@ const ResultView = memo(function ResultView({ result, active, stale, onSelect }:
       {result.subsets.length > 1 && (
         <section aria-label="GO terms across subsets">
           <div className="eyebrow" style={{ margin: "2px 0 8px" }}>
-            Across subsets
+            Across Subsets
           </div>
           <GoComparePlot input={compareInput} onTsv={onCompareTsv} />
         </section>
@@ -272,7 +272,7 @@ const ResultView = memo(function ResultView({ result, active, stale, onSelect }:
       <section aria-label="GO terms of each subset">
         {result.subsets.length > 1 && (
           <div className="eyebrow" style={{ margin: "2px 0 8px" }}>
-            Each subset
+            Each Subset
           </div>
         )}
       <div className="tabs wrap" role="tablist" aria-label="Subset" style={{ marginBottom: 8 }}>
