@@ -24,7 +24,7 @@ import {
   type GoRun,
   type GreatRunSettings,
 } from "@achi/core/goEnrichment";
-import { PALETTE } from "../types";
+import { selectionColor } from "../lib/selectionColor";
 import { ComputeOverlay, type ComputeProgress } from "./ComputeStatus";
 import { Icon } from "./Icon";
 import { TopRowsInput } from "./TopRowsInput";
@@ -121,7 +121,7 @@ export function GoEnrichmentPanel() {
       const scoreSource = async (s: (typeof chosen)[number]) => (method === "cistromego" ? await sets.find((x) => x.id === s.memberIds[0])?.file.text() : undefined);
       const groups = await Promise.all(chosen.map(async (s) => ({ mask: s.mask, label: s.label, regions: s.regions, whole: s.whole, scoreSource: await scoreSource(s) })));
       const run = await runGoEnrichment(webRuntime, { method, ns, assembly, groups, allSubsets, great, cgo }, { onProgress: setProgress });
-      const r: Result = { ...run, key, assembly, subsets: run.groups.map((g, i) => ({ ...g, color: PALETTE[i % PALETTE.length] })) };
+      const r: Result = { ...run, key, assembly, subsets: run.groups.map((g, i) => ({ ...g, color: selectionColor(i) })) };
       const out = r.subsets;
       saved.results.set(method, r);
       setResult(r);

@@ -6,7 +6,7 @@ import { subsetToBedText } from "@achi/core/pipeline";
 import { markExportStale, registerExport } from "../lib/exportRegistry";
 import { downloadPng, downloadSvg } from "../lib/exportImage";
 import { webRuntime } from "../lib/runtime";
-import { PALETTE } from "../types";
+import { selectionColor } from "../lib/selectionColor";
 import { ComputeOverlay, type ComputeProgress } from "./ComputeStatus";
 import { NumField, SettingsShell } from "./GoEnrichmentPanel";
 import { Icon } from "./Icon";
@@ -130,7 +130,7 @@ export function ExpressionPanel() {
     setError(null);
     setProgress({ done: 0, total: chosen.length * 2 + 1, label: "Matching genes", unit: "steps" });
     try {
-      const groups = chosen.map((s, i) => ({ id: String(s.mask), version: `${s.mask}:${s.nRegions}:${s.nBp}`, name: s.label, color: PALETTE[i % PALETTE.length], getRawText: () => Promise.resolve(subsetToBedText(s)) }));
+      const groups = chosen.map((s, i) => ({ id: String(s.mask), version: `${s.mask}:${s.nRegions}:${s.nBp}`, name: s.label, color: selectionColor(i), getRawText: () => Promise.resolve(subsetToBedText(s)) }));
       const r = await runExpression(webRuntime, { assembly, groups, deText: table.text, settings }, { signal: abort.signal, onProgress: (p) => setProgress(p) });
       lastResult = { key, run: r, colors: groups.map((g) => g.color), table: table.name };
       setResult(lastResult);

@@ -23,7 +23,7 @@ import { COPYRIGHT_YEAR, LAB_NAME, LAB_URL, LICENSE_URL, SOURCE_CODE_URL } from 
 import { useChosenGroups, useStore, type View } from "./state/store";
 import { validSelection } from "@achi/core/selection";
 import { subsetToBedText } from "@achi/core/pipeline";
-import { PALETTE } from "./types";
+import { selectionColor } from "./lib/selectionColor";
 import "./styles/tokens.css";
 import "./App.css";
 import { Icon } from "./components/Icon";
@@ -159,13 +159,13 @@ function App() {
   // Subsets (unlike sets) get recomputed under a new mask -> content
   // mapping whenever the overlap setting changes, so the cache key needs
   // more than the mask to stay correct (see SummaryItem.version's doc).
-  // Colors come from the shared PALETTE by selection order, not from any
-  // one member set's color — a subset can span multiple sets.
+  // Colours follow selection order (lib/selectionColor.ts), the same in every plot,
+  // not any one member set's colour: a subset can span several sets.
   const selectedSubsetSummaryItems: SummaryItem[] = selectedSubsets.map((s, i) => ({
     id: String(s.mask),
     version: `${s.mask}:${s.nRegions}:${s.nBp}`,
     name: s.label,
-    color: PALETTE[i % PALETTE.length],
+    color: selectionColor(i),
     getRawText: () => Promise.resolve(subsetToBedText(s)),
   }));
 

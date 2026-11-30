@@ -1,8 +1,9 @@
 import { useRef } from "react";
-import { useStore } from "../state/store";
+import { useChosenGroups, useStore } from "../state/store";
 import { downloadPng, downloadSvg } from "../lib/exportImage";
 import { estimateTextWidth, fitCount, truncateToWidth } from "../lib/textMeasure";
 import { setKey } from "@achi/core/selection";
+import { selectionColor } from "../lib/selectionColor";
 
 function fmt(n: number): string {
   return n.toLocaleString("en-US");
@@ -52,6 +53,9 @@ export function UpSetPlot({ svgRef }: { svgRef?: React.RefObject<SVGSVGElement |
   const sets = allSets.filter((x) => x.included);
   const subsets = useStore((s) => s.subsets);
   const selected = useStore((s) => s.selected);
+  // A selected bar (subset or whole set) takes its selection's colour, as in every other plot.
+  const chosen = useChosenGroups();
+  const selColor = new Map(chosen.map((c, i) => [c.mask, selectionColor(i)]));
   const toggleSelected = useStore((s) => s.toggleSelected);
   const upsetSort = useStore((s) => s.upsetSort);
   const upsetMinSize = useStore((s) => s.upsetMinSize);
@@ -191,7 +195,7 @@ export function UpSetPlot({ svgRef }: { svgRef?: React.RefObject<SVGSVGElement |
             <title>{`${set.name} — ${size(set.nRegions, set.nBp)}\nClick to ${isSel ? "deselect" : "select"} the whole set`}</title>
             {/* hit area: the whole row of the left block */}
             <rect x={4} y={rowY - ROW_H / 2} width={labelRight - 2} height={ROW_H} fill="transparent" />
-            <rect x={barX} y={rowY - SET_BAR_H / 2} width={barLen} height={SET_BAR_H} rx={2} fill={set.color} opacity={isSel ? 1 : 0.75} stroke={isSel ? INK : "none"} strokeWidth={isSel ? 1.5 : 0} />
+            <rect x={barX} y={rowY - SET_BAR_H / 2} width={barLen} height={SET_BAR_H} rx={2} fill={selColor.get(key) ?? set.color} opacity={isSel ? 1 : 0.75} stroke={isSel ? INK : "none"} strokeWidth={isSel ? 1.5 : 0} />
             <text x={barX - 4} y={rowY + 4} textAnchor="end" fontSize={SET_NUM_FONT_SIZE} fontFamily="monospace" fill={isSel ? INK : INK_3}>
               {fmt(set.nRegions)}
             </text>
@@ -223,7 +227,7 @@ export function UpSetPlot({ svgRef }: { svgRef?: React.RefObject<SVGSVGElement |
             {shown.map((s, i) => {
               const isSel = selected.has(s.mask);
               const h = Math.max(4, Math.round((s.nRegions / max) * PLOT_H));
-              const fill = s.degree === 1 ? (sets.find((set) => set.id === s.memberIds[0])?.color ?? LINE_STRONG) : LINE_STRONG;
+              const fill = selColor.get(s.mask) ?? (s.degree === 1 ? (sets.find((set) => set.id === s.memberIds[0])?.color ?? LINE_STRONG) : LINE_STRONG);
               const x = leftMargin + i * (BAR_W + GAP);
               return (
                 <g

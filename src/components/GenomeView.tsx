@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { EmbedResult, IntervalSelectionApi } from "@genome-spy/core/minimal";
 import { useChosenGroups, useStore } from "../state/store";
 import { formatLocus, referenceOptions, type Locus } from "../lib/browserTracks";
+import { selectionColor } from "../lib/selectionColor";
 import { normalizeRegionText } from "@achi/core/inputValidation";
 import { parseBed, sortIntervals } from "@achi/core/intervals";
 import type { Interval } from "../types";
@@ -126,7 +127,10 @@ export function GenomeView({ showSets, refIds, locals = NO_LOCALS, locus, onNavi
     () => refOptions.filter((r) => refIds.has(r.id) && refData[r.path]).map((r) => ({ key: r.id, name: r.name, regions: refData[r.path] })),
     [refOptions, refIds, refData],
   );
-  const tracks = useMemo(() => genomeTracks(sets, chosen, new Set(chosen.map((c) => c.mask)), { includeSets: showSets, refs, locals }), [sets, chosen, showSets, refs, locals]);
+  const tracks = useMemo(
+    () => genomeTracks(sets, chosen.map((c, i) => ({ ...c, color: selectionColor(i) })), new Set(chosen.map((c) => c.mask)), { includeSets: showSets, refs, locals }),
+    [sets, chosen, showSets, refs, locals],
+  );
 
   const contigs = useMemo<Contig[]>(() => (sizes ? contigsFromSizes(sizes) : []), [sizes]);
   const data = useMemo(() => {

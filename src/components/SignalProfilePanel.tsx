@@ -28,6 +28,7 @@ import {
 } from "@achi/core/signalRun";
 import { downloadPng, downloadSvg } from "../lib/exportImage";
 import { REF_DEFAULTS, SCALE_DEFAULTS, followRegions, layoutDefaults } from "../lib/signalLayout";
+import { selectionColor } from "../lib/selectionColor";
 import { markExportStale, registerExport } from "../lib/exportRegistry";
 import { signalMethods } from "@achi/core/analysisExport";
 import { formatLocus } from "../lib/browserTracks";
@@ -344,7 +345,7 @@ export function SignalProfilePanel() {
         { assembly, params, sort, k, groups: chosen.map((g) => ({ mask: g.mask, label: g.label, regions: g.regions })), overlaps, tracks, cap },
         { signal: ac.signal, onProgress: setProgress },
       );
-      setRun({ ...out, key, groups: out.groups.map((g, i) => ({ ...g, color: PALETTE[i % PALETTE.length] })) });
+      setRun({ ...out, key, groups: out.groups.map((g, i) => ({ ...g, color: selectionColor(i) })) });
     } catch (err) {
       if (!ac.signal.aborted) setError(err instanceof Error ? err.message : String(err));
     } finally {
