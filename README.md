@@ -1,8 +1,7 @@
-<p align="left">
+<div align="center">
   <img src="public/achi-logo.svg" alt="Achi logo" width="260">
-</p>
 
-> ### A browser-based framework for comparing, annotating and interpreting genomic intervals
+  ### A browser-based framework for comparing, annotating and interpreting genomic intervals
 
 [![Deploy](https://github.com/khan-lab/achi/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/khan-lab/achi/actions/workflows/deploy.yml)
 [![Web app](https://img.shields.io/website?url=https%3A%2F%2Fkhan-lab.github.io%2Fachi%2F&label=web%20app&up_message=online&down_message=offline)](https://khan-lab.github.io/achi/)
@@ -11,7 +10,9 @@
 [![No data upload](https://img.shields.io/badge/data-never%20uploaded-success.svg)](#built-for-patient-and-sensitive-data)
 [![Cite: BMC Bioinformatics 2017](https://img.shields.io/badge/cite-10.1186%2Fs12859--017--1708--7-informational.svg)](https://doi.org/10.1186/s12859-017-1708-7)
 
-**Available: <https://khan-lab.github.io/achi/>**
+<https://khan-lab.github.io/achi/>
+***
+</div>
 
 **Achi** (pronounced “AH-chee”) is a browser-based framework for comparing, annotating and interpreting genomic intervals. It performs genomic interval intersections, annotation and enrichment analysis entirely in your browser. It supports 2–8 input files in BED, narrowPeak or VCF format and uses bedtools compiled to WebAssembly to compute intersections. Both the input sets and their intersection subsets can be annotated and tested for enrichment. All processing happens locally within your browser tab, with no files uploaded to a server, helping keep sensitive genomic data under your control.
 
