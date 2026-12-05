@@ -178,7 +178,7 @@ function App() {
       <header className="top">
         <div className="brand">
           <h1><img src="achi-logo.svg" width="125" alt="Achi" /></h1>
-          <span className="eyebrow">A Browser-Based Framework for Comparing, Annotating, and Interpreting Genomic Intervals</span>
+          <span className="eyebrow">a framework for private, reproducible and agent-ready functional genomics</span>
         </div>
         <nav className="topnav" aria-label="Site">
           <OfflineBadge
@@ -312,7 +312,7 @@ function App() {
           {!listMode && view !== "summary" && sets.length > 0 && (
             <>
               {/* Grouped by the question each panel answers: annotate → region enrichment → function. */}
-              <h2 className="panelgroup">Annotate Regions</h2>
+              <h2 className="panelgroup">ANNOTATE REGIONS</h2>
               <CollapsiblePanel waiting={!selectedSubsets.length} id="summary" title="Summary of Selected Subsets and Sets (bedtools summary)">
                 <SummaryPlot items={selectedSubsetSummaryItems} />
               </CollapsiblePanel>
@@ -325,7 +325,7 @@ function App() {
                 </div>
               </CollapsiblePanel>
 
-              <h2 className="panelgroup">Region Enrichment</h2>
+              <h2 className="panelgroup">REGION ENRICHMENT</h2>
               <CollapsiblePanel waiting={!selectedSubsets.length} id="enrichment" title="Enrichment of Selected Subsets and Sets — Reference Region Sets">
                 <div className="bd">
                   <SubsetEnrichmentPanel />
@@ -337,7 +337,7 @@ function App() {
                 </div>
               </CollapsiblePanel>
 
-              <h2 className="panelgroup">Functional Analysis</h2>
+              <h2 className="panelgroup">FUNCTIONAL ANALYSIS</h2>
               <CollapsiblePanel waiting={!selectedSubsets.length} id="go" title="GO Analysis of Selected Subsets and Sets — GREAT-Like or Cistrome-GO-Like">
                 <div className="bd">
                   <GoEnrichmentPanel />
