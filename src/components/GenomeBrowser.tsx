@@ -12,11 +12,11 @@ import {
   referenceOptions,
   referenceTrack,
   regionTrack,
-  subsetTrackColor,
   type IgvTrack,
   type Locus,
 } from "../lib/browserTracks";
 import { remoteTrackConfig, type RemoteTrack } from "../lib/remoteTracks";
+import { selectionColor } from "../lib/selectionColor";
 import { loadGeneModels as loadGeneModelsFor, type GeneModels } from "../lib/geneModelsLoader";
 import { downloadPngFromSvgText, downloadSvgText, svgDimensions } from "../lib/exportImage";
 import { PublicTracksPanel } from "./PublicTracksPanel";
@@ -179,7 +179,7 @@ export function GenomeBrowser() {
         }),
       );
     chosen.forEach((s, i) => {
-      const color = subsetTrackColor(s, sets);
+      const color = selectionColor(i);
       out.push({
         key: `subset:${s.mask}`,
         sig: `${s.label}|${color}|${s.nRegions}`,
@@ -200,7 +200,7 @@ export function GenomeBrowser() {
     // Public tracks: only ever present after the user agreed (PublicTracksPanel).
     remote.forEach((t, i) => out.push({ key: `remote:${t.id}`, sig: t.url, config: () => ({ ...remoteTrackConfig(t), order: 300 + i }) }));
     return out;
-  }, [genes, assembly, included, chosen, sets, refOptions, refs, local, reference, remote, showSets]);
+  }, [genes, assembly, included, chosen, refOptions, refs, local, reference, remote, showSets]);
 
   // Create the browser for this assembly (genome = bundled chrom.sizes).
   useEffect(() => {

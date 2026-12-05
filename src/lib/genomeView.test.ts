@@ -56,22 +56,23 @@ describe("genomeTracks", () => {
     { id: "b", name: "Liver", color: "#C2611A", included: true, regions: LIVER },
     { id: "c", name: "Off", color: "#000000", included: false, regions: [] },
   ];
+  // Each selected group comes with its selection colour (lib/selectionColor.ts), as in every other plot.
   const subsets = [
-    { mask: 1, label: "Heart only", memberIds: ["a"], regions: HEART.slice(0, 5) },
-    { mask: 3, label: "Heart ∩ Liver", memberIds: ["a", "b"], regions: HEART.slice(5, 9) },
+    { mask: 1, label: "Heart only", memberIds: ["a"], regions: HEART.slice(0, 5), color: "#A97416" },
+    { mask: 3, label: "Heart ∩ Liver", memberIds: ["a", "b"], regions: HEART.slice(5, 9), color: "#049F80" },
   ];
-  it("lists included sets, then the selected subsets (set colour, or UpSet grey when shared)", () => {
+  it("lists included sets in their colours, then the selected subsets in their selection colours", () => {
     const t = genomeTracks(sets, subsets, new Set([3, 1]));
     expect(t.map((x) => [x.name, x.color, x.regions.length])).toEqual([
       ["Heart", "#2B6FE0", HEART.length],
       ["Liver", "#C2611A", LIVER.length],
-      ["Subset: Heart only", "#2B6FE0", 5],
-      ["Subset: Heart & Liver", "#93989d", 4],
+      ["Subset: Heart only", "#A97416", 5],
+      ["Subset: Heart & Liver", "#049F80", 4],
     ]);
   });
-  it("names a selected whole set as a set, in its own colour", () => {
-    const whole = { mask: -2, label: "Liver (all)", memberIds: ["b"], regions: LIVER, whole: true };
-    expect(genomeTracks(sets, [...subsets, whole], new Set([-2]), { includeSets: false }).map((t) => [t.key, t.name, t.color, t.regions.length])).toEqual([["subset:-2", "Set: Liver (all)", "#C2611A", LIVER.length]]);
+  it("names a selected whole set as a set, in its selection colour", () => {
+    const whole = { mask: -2, label: "Liver (all)", memberIds: ["b"], regions: LIVER, whole: true, color: "#6C1BB9" };
+    expect(genomeTracks(sets, [...subsets, whole], new Set([-2]), { includeSets: false }).map((t) => [t.key, t.name, t.color, t.regions.length])).toEqual([["subset:-2", "Set: Liver (all)", "#6C1BB9", LIVER.length]]);
   });
   it("can leave the input sets out, showing only the selected subsets", () => {
     expect(genomeTracks(sets, subsets, new Set([1, 3]), { includeSets: false }).map((t) => t.name)).toEqual(["Subset: Heart only", "Subset: Heart & Liver"]);
@@ -80,7 +81,7 @@ describe("genomeTracks", () => {
     const vista = fixture("lung_h3k27ac_ENCFF314QTE.subsample.bed");
     const t = genomeTracks(sets, subsets, new Set([1]), { includeSets: false, refs: [{ key: "vista", name: "VISTA enhancers", regions: vista }] });
     expect(t.map((x) => [x.key, x.name, x.color, x.regions.length])).toEqual([
-      ["subset:1", "Subset: Heart only", "#2B6FE0", 5],
+      ["subset:1", "Subset: Heart only", "#A97416", 5],
       ["ref:vista", "Ref: VISTA enhancers", REF_TRACK_COLOR, vista.length],
     ]);
   });
@@ -92,7 +93,7 @@ describe("genomeTracks", () => {
       locals: [{ key: "l1", name: "my_peaks.bed", regions: lung }],
     });
     expect(t.map((x) => [x.key, x.name, x.color])).toEqual([
-      ["subset:1", "Subset: Heart only", "#2B6FE0"],
+      ["subset:1", "Subset: Heart only", "#A97416"],
       ["ref:vista", "Ref: VISTA enhancers", REF_TRACK_COLOR],
       ["local:l1", "Local: my_peaks.bed", LOCAL_TRACK_COLOR],
     ]);

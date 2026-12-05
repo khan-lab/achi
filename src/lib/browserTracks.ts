@@ -39,9 +39,6 @@ export interface GeneEntry extends Locus {
 /** Upper-cased gene symbol -> its gene models (a symbol can occur more than once). */
 export type GeneIndex = Map<string, GeneEntry[]>;
 
-/** Same grey the UpSet plot uses for subsets shared by more than one set. */
-export const SHARED_SUBSET_COLOR = "#93989d";
-
 const SINGLE_POSITION_HALF_WIDTH = 50;
 const MIN_PADDED_WIDTH = 200;
 const PAD_FRACTION = 0.2;
@@ -195,11 +192,6 @@ export function regionTrack(name: string, color: string, regions: Interval[]): I
     features: regions.map((r) => ({ chr: r.chrom, start: r.start, end: r.end })),
     removable: false,
   };
-}
-
-export function subsetTrackColor(subset: { memberIds: string[] }, sets: { id: string; color: string }[]): string {
-  if (subset.memberIds.length !== 1) return SHARED_SUBSET_COLOR;
-  return sets.find((s) => s.id === subset.memberIds[0])?.color ?? SHARED_SUBSET_COLOR;
 }
 
 /** Bundled reference sets of an assembly (as in External annotations), plus the ENCODE problematic regions where available. */

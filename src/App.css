@@ -49,9 +49,8 @@ header.top {
 
 .eyebrow {
   font-family: "JetBrains Mono", monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.01em;
   color: var(--ink-3);
   font-weight: 500;
   display: flex;
@@ -160,9 +159,8 @@ header.top {
 .asidetab-label {
   writing-mode: vertical-rl;
   font-family: "JetBrains Mono", monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.02em;
   font-weight: 500;
 }
 .asidetab-count {
@@ -192,14 +190,13 @@ header.top {
   padding: 11px 13px 13px;
 }
 
-/* Group labels between the analysis cards: Annotate regions / Region enrichment / Functional analysis. */
+/* Group labels between the analysis cards: Annotate Regions / Region Enrichment / Functional Analysis. */
 .panelgroup {
   margin: 22px 2px 8px;
   font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ink-2);
 }
 .panelgroup + .card {
@@ -1328,8 +1325,6 @@ footer .free .dot {
 .gb-group-hd {
   font-size: 11.5px;
   color: var(--ink-3);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .gb-matrix {
   border-collapse: collapse;
@@ -1494,9 +1489,8 @@ svg text.selectable:focus-visible {
 }
 .annogroup-hd {
   font-family: "JetBrains Mono", monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
   color: var(--ink-3);
   padding: 8px 0 2px;
   display: flex;
@@ -1847,8 +1841,6 @@ svg text.selectable:focus-visible {
 }
 .sp-picker-group legend {
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--ink-3);
   padding: 0;
   margin-bottom: 2px;

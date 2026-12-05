@@ -17,7 +17,6 @@ import {
   referenceOptions,
   referenceTrack,
   regionTrack,
-  subsetTrackColor,
   visibilityWindowFor,
   type GeneIndex,
 } from "./browserTracks";
@@ -155,15 +154,6 @@ describe("igv configuration stays on the app's own origin", () => {
     expect(visibilityWindowFor(50_000)).toBe(-1);
     expect(visibilityWindowFor(200_000)).toBeGreaterThan(0);
     expect(visibilityWindowFor(2_000_000)).toBeLessThan(visibilityWindowFor(200_000));
-  });
-
-  it("colours single-set subsets by their set and shared subsets grey, as in the UpSet plot", () => {
-    const sets = [
-      { id: "a", color: "#111111" },
-      { id: "b", color: "#222222" },
-    ];
-    expect(subsetTrackColor({ memberIds: ["b"] }, sets)).toBe("#222222");
-    expect(subsetTrackColor({ memberIds: ["a", "b"] }, sets)).toBe("#93989d");
   });
 
   it("loads bundled reference sets and gene models from the app itself", () => {

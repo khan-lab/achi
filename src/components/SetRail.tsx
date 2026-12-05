@@ -6,6 +6,7 @@ import { checkAssembly, fittingAssemblies, type ChromSizes } from "@achi/core/in
 import { hasBlacklist } from "@achi/core/blacklist";
 import { MAX_SETS } from "../types";
 import { Icon } from "./Icon";
+import { titleCase } from "../lib/titleCase";
 
 function fmt(n: number): string {
   return n.toLocaleString("en-US");
@@ -102,7 +103,7 @@ function AnnotationGroup({ category, count, children }: { category: string; coun
   return (
     <div className="annogroup">
       <div className="annogroup-hd">
-        <span>{category}</span>
+        <span>{titleCase(category)}</span>
         {scrolls && <span className="annogroup-count">{count}</span>}
       </div>
       <div className={scrolls ? `annogroup-wrap scrolls${atEnd ? " at-end" : ""}` : "annogroup-wrap"}>
@@ -241,7 +242,7 @@ export function SetRail({ hidden = false, onHide }: { hidden?: boolean; onHide?:
         )}
       </div>
       <div className="eyebrow" style={{ marginBottom: 10 }}>
-        {listMode ? "Lists" : "Region sets"}
+        {listMode ? "Lists" : "Region Sets"}
       </div>
 
       {!sets.length && <div className="hint">No sets loaded. Intersections need at least two.</div>}
@@ -459,7 +460,7 @@ export function SetRail({ hidden = false, onHide }: { hidden?: boolean; onHide?:
           <span className="caret" aria-hidden="true">
             ▸
           </span>
-          External annotations
+          External Annotations
           <span className="railcount">{EXTERNAL_ANNOTATIONS.filter((a) => a.assembly === assembly).length}</span>
         </summary>
         <div className="card">

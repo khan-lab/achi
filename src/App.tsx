@@ -23,7 +23,7 @@ import { COPYRIGHT_YEAR, LAB_NAME, LAB_URL, LICENSE_URL, SOURCE_CODE_URL } from 
 import { useChosenGroups, useStore, type View } from "./state/store";
 import { validSelection } from "@achi/core/selection";
 import { subsetToBedText } from "@achi/core/pipeline";
-import { PALETTE } from "./types";
+import { selectionColor } from "./lib/selectionColor";
 import "./styles/tokens.css";
 import "./App.css";
 import { Icon } from "./components/Icon";
@@ -159,13 +159,13 @@ function App() {
   // Subsets (unlike sets) get recomputed under a new mask -> content
   // mapping whenever the overlap setting changes, so the cache key needs
   // more than the mask to stay correct (see SummaryItem.version's doc).
-  // Colors come from the shared PALETTE by selection order, not from any
-  // one member set's color — a subset can span multiple sets.
+  // Colours follow selection order (lib/selectionColor.ts), the same in every plot,
+  // not any one member set's colour: a subset can span several sets.
   const selectedSubsetSummaryItems: SummaryItem[] = selectedSubsets.map((s, i) => ({
     id: String(s.mask),
     version: `${s.mask}:${s.nRegions}:${s.nBp}`,
     name: s.label,
-    color: PALETTE[i % PALETTE.length],
+    color: selectionColor(i),
     getRawText: () => Promise.resolve(subsetToBedText(s)),
   }));
 
@@ -178,7 +178,7 @@ function App() {
       <header className="top">
         <div className="brand">
           <h1><img src="achi-logo.svg" width="125" alt="Achi" /></h1>
-          <span className="eyebrow">a browser-based framework for comparing, annotating, and interpreting genomic intervals</span>
+          <span className="eyebrow">a framework for private, reproducible and agent-ready functional genomics</span>
         </div>
         <nav className="topnav" aria-label="Site">
           <OfflineBadge
@@ -218,7 +218,7 @@ function App() {
               title="Show the data and parameters column"
             >
               <Icon name="railOpen" />
-              <span className="asidetab-label">{listMode ? "Lists" : "Region sets"}, settings and annotations</span>
+              <span className="asidetab-label">{listMode ? "Lists" : "Region Sets"}, Settings and Annotations</span>
               {sets.length > 0 && <span className="asidetab-count">{sets.length}</span>}
             </button>
           </section>
@@ -272,10 +272,10 @@ function App() {
             <div className="hd">
               <div className="eyebrow">
                 {view === "summary"
-                  ? "Summary — per-set interval statistics (bedtools summary)"
+                  ? "Summary — Per-Set Interval Statistics (bedtools summary)"
                   : view === "browser"
-                    ? "Genome Browser — genome-wide overview (GenomeSpy) linked to igv.js"
-                    : "Intersections — click a bar to select a subset"}
+                    ? "Genome Browser — Genome-Wide Overview (GenomeSpy) Linked to igv.js"
+                    : "Intersections — Click a Bar to Select a Subset"}
               </div>
             </div>
             {view === "upset" && <UpSetPlot />}
@@ -289,7 +289,7 @@ function App() {
           {view === "summary" && (
             <div className="card">
               <div className="hd">
-                <div className="eyebrow">Region annotation — bedtools intersect/closest vs. GENCODE</div>
+                <div className="eyebrow">Region Annotation — bedtools intersect/closest vs. GENCODE</div>
               </div>
               <RegionAnnotationPlot items={setSummaryItems} />
             </div>
@@ -312,38 +312,38 @@ function App() {
           {!listMode && view !== "summary" && sets.length > 0 && (
             <>
               {/* Grouped by the question each panel answers: annotate → region enrichment → function. */}
-              <h2 className="panelgroup">Annotate regions</h2>
-              <CollapsiblePanel waiting={!selectedSubsets.length} id="summary" title="Summary of selected subsets and sets (bedtools summary)">
+              <h2 className="panelgroup">ANNOTATE REGIONS</h2>
+              <CollapsiblePanel waiting={!selectedSubsets.length} id="summary" title="Summary of Selected Subsets and Sets (bedtools summary)">
                 <SummaryPlot items={selectedSubsetSummaryItems} />
               </CollapsiblePanel>
-              <CollapsiblePanel waiting={!selectedSubsets.length} id="annotation" title="Region annotation of selected subsets and sets — bedtools intersect/closest vs. GENCODE">
+              <CollapsiblePanel waiting={!selectedSubsets.length} id="annotation" title="Region Annotation of Selected Subsets and Sets — bedtools intersect/closest vs. GENCODE">
                 <RegionAnnotationPlot items={selectedSubsetSummaryItems} />
               </CollapsiblePanel>
-              <CollapsiblePanel waiting={!selectedSubsets.length} id="signal" title="Signal at the selected subsets and sets — profiles and heatmaps (bigWig)">
+              <CollapsiblePanel waiting={!selectedSubsets.length} id="signal" title="Signal at the Selected Subsets and Sets — Profiles and Heatmaps (bigWig)">
                 <div className="bd">
                   <SignalProfilePanel />
                 </div>
               </CollapsiblePanel>
 
-              <h2 className="panelgroup">Region enrichment</h2>
-              <CollapsiblePanel waiting={!selectedSubsets.length} id="enrichment" title="Enrichment of selected subsets and sets — reference region sets">
+              <h2 className="panelgroup">REGION ENRICHMENT</h2>
+              <CollapsiblePanel waiting={!selectedSubsets.length} id="enrichment" title="Enrichment of Selected Subsets and Sets — Reference Region Sets">
                 <div className="bd">
                   <SubsetEnrichmentPanel />
                 </div>
               </CollapsiblePanel>
-              <CollapsiblePanel waiting={!selectedSubsets.length} id="motifs" title="Motif enrichment of selected subsets and sets — JASPAR 2026">
+              <CollapsiblePanel waiting={!selectedSubsets.length} id="motifs" title="Motif Enrichment of Selected Subsets and Sets — JASPAR 2026">
                 <div className="bd">
                   <MotifEnrichmentPanel />
                 </div>
               </CollapsiblePanel>
 
-              <h2 className="panelgroup">Functional analysis</h2>
-              <CollapsiblePanel waiting={!selectedSubsets.length} id="go" title="GO analysis of selected subsets and sets — GREAT-like or Cistrome-GO-like">
+              <h2 className="panelgroup">FUNCTIONAL ANALYSIS</h2>
+              <CollapsiblePanel waiting={!selectedSubsets.length} id="go" title="GO Analysis of Selected Subsets and Sets — GREAT-Like or Cistrome-GO-Like">
                 <div className="bd">
                   <GoEnrichmentPanel />
                 </div>
               </CollapsiblePanel>
-              <CollapsiblePanel waiting={!selectedSubsets.length} id="expression" title="Expression near the selected subsets and sets — BETA-like and nearest gene">
+              <CollapsiblePanel waiting={!selectedSubsets.length} id="expression" title="Expression near the Selected Subsets and Sets — BETA-Like and Nearest Gene">
                 <div className="bd">
                   <ExpressionPanel />
                 </div>
@@ -362,14 +362,14 @@ function App() {
               title="Show the selected subsets and sets column"
             >
               <Icon name="panelOpen" />
-              <span className="asidetab-label">Selected subsets and sets</span>
+              <span className="asidetab-label">Selected Subsets and Sets</span>
               {selectedSubsets.length > 0 && <span className="asidetab-count">{selectedSubsets.length}</span>}
             </button>
           </section>
         ) : (
         <section className="col" id="selected-subsets" aria-label="Selected subset and set details">
           <div className="asidehd">
-            <div className="eyebrow">Selected subsets and sets</div>
+            <div className="eyebrow">Selected Subsets and Sets</div>
             <button
               className="iconbtn"
               onClick={() => setAsideOpen(false)}

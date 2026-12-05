@@ -27,6 +27,8 @@ import {
   type SignalTrack,
 } from "@achi/core/signalRun";
 import { downloadPng, downloadSvg } from "../lib/exportImage";
+import { REF_DEFAULTS, SCALE_DEFAULTS, followRegions, layoutDefaults } from "../lib/signalLayout";
+import { selectionColor } from "../lib/selectionColor";
 import { markExportStale, registerExport } from "../lib/exportRegistry";
 import { signalMethods } from "@achi/core/analysisExport";
 import { formatLocus } from "../lib/browserTracks";
@@ -94,12 +96,10 @@ const remote = (url: string) => {
 };
 let lastPublic: { mode: PublicMode; target: number } = { mode: "private", target: 3000 };
 
-const SCALE_DEFAULTS = { upstream: 5000, downstream: 5000, body: 5000, binSize: 200 };
-const REF_DEFAULTS = { upstream: 2000, downstream: 2000, body: 5000, binSize: 50 };
-
 // Survive the card unmounting when the selection is cleared and re-made.
 let lastRun: Run | null = null;
-let lastUi: { params: ProfileParams; sort: Sort; k: number } | null = null;
+// layoutChosen: the user changed a layout setting, so the layout no longer follows the regions (lib/signalLayout.ts).
+let lastUi: { params: ProfileParams; layoutChosen: boolean; sort: Sort; k: number } | null = null;
 
 function fmtV(v: number): string {
   if (Number.isNaN(v)) return "no data";
@@ -205,7 +205,14 @@ export function SignalProfilePanel() {
   const chosen = useChosenGroups();
   const medianLen = useMemo(() => median(chosen.flatMap((s) => s.regions.slice(0, 5000).map((r) => r.end - r.start))), [chosen]);
 
-  const [params, setParams] = useState<ProfileParams>(() => lastUi?.params ?? (medianLen > 3000 ? { mode: "scale", referencePoint: "center", missingAsZero: false, ...SCALE_DEFAULTS } : { mode: "reference", referencePoint: "center", missingAsZero: false, ...REF_DEFAULTS }));
+  // The layout follows the chosen regions (scale-regions for broad ones) until the user changes a layout setting.
+  const [storedParams, setStoredParams] = useState<ProfileParams>(() => lastUi?.params ?? layoutDefaults("reference"));
+  const [layoutChosen, setLayoutChosen] = useState(lastUi?.layoutChosen ?? false);
+  const params = useMemo(() => (layoutChosen ? storedParams : followRegions(storedParams, medianLen)), [layoutChosen, storedParams, medianLen]);
+  const setParams = (next: ProfileParams | ((p: ProfileParams) => ProfileParams)) => {
+    setStoredParams(typeof next === "function" ? next(params) : next);
+    setLayoutChosen(true);
+  };
   const [sort, setSort] = useState<Sort>(lastUi?.sort ?? "desc");
   const [k, setK] = useState(lastUi?.k ?? 0);
   const [off, setOff] = useState<Set<string>>(new Set());
@@ -223,9 +230,9 @@ export function SignalProfilePanel() {
   const boxRef = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
-    lastUi = { params, sort, k };
+    lastUi = { params, layoutChosen, sort, k };
     lastPublic = { mode: publicMode, target };
-  }, [params, sort, k, publicMode, target]);
+  }, [params, layoutChosen, sort, k, publicMode, target]);
 
   const active = tracks.filter((t) => !off.has(t.id));
   const problem = validateProfileParams(params);
@@ -338,7 +345,7 @@ export function SignalProfilePanel() {
         { assembly, params, sort, k, groups: chosen.map((g) => ({ mask: g.mask, label: g.label, regions: g.regions })), overlaps, tracks, cap },
         { signal: ac.signal, onProgress: setProgress },
       );
-      setRun({ ...out, key, groups: out.groups.map((g, i) => ({ ...g, color: PALETTE[i % PALETTE.length] })) });
+      setRun({ ...out, key, groups: out.groups.map((g, i) => ({ ...g, color: selectionColor(i) })) });
     } catch (err) {
       if (!ac.signal.aborted) setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -529,12 +536,8 @@ export function SignalProfilePanel() {
           return sizes + [sort !== "desc", k !== 0, params.missingAsZero, params.mode === "reference" && params.referencePoint !== "center"].filter(Boolean).length;
         })()}
         onReset={() => {
-          setParams((p) => ({
-            ...p,
-            missingAsZero: false,
-            referencePoint: "center",
-            ...(p.mode === "scale" ? SCALE_DEFAULTS : REF_DEFAULTS),
-          }));
+          // The defaults of the layout shown; a layout the user picked stays picked.
+          setStoredParams(layoutDefaults(params.mode));
           setSort("desc");
           setK(0);
         }}
@@ -709,7 +712,8 @@ function ProfileFigure({ run, svgRef, onRegion }: { run: Run; svgRef: React.RefO
   const heatH = Math.max(160, Math.min(520, rows * 3));
   // Legend entries wrap within the plotting width.
   const perRow = Math.max(1, Math.floor((nT * COL_W + (nT - 1) * COL_GAP) / 190));
-  const legendRows = Math.ceil(nBands / perRow);
+  // One entry per subset (or cluster), then the key to the profile lines: mean, with a ± SE band.
+  const legendRows = Math.ceil((nBands + 1) / perRow);
   const top = 12 + legendRows * 18 + 8;
   const profY = top + 22;
   const heatY = profY + PROFILE_H + 30;
@@ -746,6 +750,19 @@ function ProfileFigure({ run, svgRef, onRegion }: { run: Run; svgRef: React.RefO
             </g>
           );
         })}
+        {(() => {
+          const lx = x0 + (nBands % perRow) * 190;
+          const ly = 12 + Math.floor(nBands / perRow) * 18;
+          return (
+            <g>
+              <rect x={lx} y={ly} width={14} height={10} rx={2} fill={INK_3} opacity={0.18} />
+              <line x1={lx} x2={lx + 14} y1={ly + 5} y2={ly + 5} stroke={INK_3} strokeWidth={2} />
+              <text x={lx + 20} y={ly + 9} fontSize={11} fill={INK_3}>
+                line: mean · band: ± SE
+              </text>
+            </g>
+          );
+        })()}
         {run.tracks.map((t, ti) => {
           const cx = x0 + ti * (COL_W + COL_GAP);
           const stats = bandRows.map((r) => profileStats(run.matrices[ti].values, nBins, r));
@@ -894,9 +911,6 @@ function ProfileFigure({ run, svgRef, onRegion }: { run: Run; svgRef: React.RefO
             )}
           </g>
         ))}
-        <text x={12} y={profY + PROFILE_H / 2} fontSize={10} fill={INK_3}>
-          mean ± SE
-        </text>
         {run.sampledFrom && (
           <text x={x0} y={height - 8} fontSize={10} fill={INK_3}>
             {`A fixed random sample of ${rows.toLocaleString("en-US")} of ${run.sampledFrom.toLocaleString("en-US")} regions.`}

@@ -1,10 +1,30 @@
-/** Serialize an on-screen SVG element (with inline styles resolved) and offer it as a download, as SVG or rasterized PNG. */
+/** Serialize an on-screen SVG element and offer it as a download, as SVG or rasterized PNG. */
+
+/** Font properties an SVG's text inherits from the page's CSS. */
+const PAGE_FONT = ["font-family", "font-size", "font-weight", "font-style"] as const;
+
+/**
+ * Write the font the page gives an SVG onto its root, unless the root sets
+ * its own. On screen, text without a font of its own inherits the page's
+ * (Inter Tight, 14 px); in a standalone file or a PNG it would fall back to
+ * the viewer's default, a 16 px serif.
+ */
+export function applyPageFont(
+  root: { getAttribute(name: string): string | null; setAttribute(name: string, value: string): void },
+  computed: { getPropertyValue(name: string): string },
+): void {
+  for (const prop of PAGE_FONT) {
+    const value = computed.getPropertyValue(prop).trim();
+    if (value && !root.getAttribute(prop)) root.setAttribute(prop, value.replaceAll('"', "'"));
+  }
+}
 
 export function svgToStandaloneString(svg: SVGSVGElement): string {
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   if (!clone.getAttribute("width")) clone.setAttribute("width", String(svg.clientWidth));
   if (!clone.getAttribute("height")) clone.setAttribute("height", String(svg.clientHeight));
+  applyPageFont(clone, getComputedStyle(svg));
   return new XMLSerializer().serializeToString(clone);
 }
 
